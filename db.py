@@ -22,6 +22,31 @@ def create_table() -> None:
             )
             """
         )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS courses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT NOT NULL UNIQUE,
+            number TEXT NOT NULL,
+            name TEXT NOT NULL,
+            enabled INTEGER NOT NULL DEFAULT 0,
+            content TEXT NOT NULL DEFAULT ''
+        )
+        """
+    )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS projects (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            description TEXT NOT NULL,
+            url TEXT,
+            github TEXT,
+            thumbnail TEXT
+        )
+        """
+    )
     conn.commit()
     conn.close()
 
@@ -62,3 +87,50 @@ def delete_post(table: str, post_id: int) -> None:
     cursor.execute(f"DELETE FROM {table} WHERE id=?", (post_id,))
     conn.commit()
     conn.close()
+
+
+# --- Courses & projects (rows returned as dicts) ---
+
+ITEM_FIELDS = {
+    "courses": ["slug", "number", "name", "enabled", "content"],
+    "projects": ["slug", "name", "description", "url", "github", "thumbnail"],
+}
+ITEM_ORDER = {"courses": "number", "projects": "id DESC"}
+
+
+def _dict_conn():
+    conn = create_conn()
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def get_items(table: str) -> list[dict]:
+    conn = _dict_conn()
+    rows = conn.execute(f"SELECT * FROM {table} ORDER BY {ITEM_ORDER[table]}").fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def get_item(table: str, column: str, value) -> dict | None:
+    assert column in ("id", "slug")
+    conn = _dict_conn()
+    row = conn.execute(f"SELECT * FROM {table} WHERE {column}=?", (value,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def save_item(table: str, data: dict, item_id: int | None = None) -> None:
+    """Insert a new row, or update row item_id. Raises sqlite3.IntegrityError on duplicate slug."""
+    fields = ITEM_FIELDS[table]
+    values = [data[f] for f in fields]
+    conn = create_conn()
+    try:
+        if item_id is None:
+            marks = ", ".join("?" for _ in fields)
+            conn.execute(f"INSERT INTO {table} ({', '.join(fields)}) VALUES ({marks})", values)
+        else:
+            sets = ", ".join(f"{f}=?" for f in fields)
+            conn.execute(f"UPDATE {table} SET {sets} WHERE id=?", values + [item_id])
+        conn.commit()
+    finally:
+        conn.close()

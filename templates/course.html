@@ -1,0 +1,18 @@
+{% extends "legacy_layout.html" if legacy else ("mobile_layout.html" if mobile else "layout.html") %}
+{% block title %}{{ course.number }}{% endblock %}
+{% block content %}
+
+    <h1>{{ course.number }}{% if course.name %} — {{ course.name }}{% endif %}</h1>
+    <hr>
+    <div id="course-body">
+        {{ body | safe }}
+    </div>
+    <script>
+        // Links in course content open in a new tab
+        document.querySelectorAll("#course-body a[href]").forEach(a => {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+        });
+    </script>
+
+{% endblock %}

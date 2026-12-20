@@ -265,10 +265,11 @@
         <span>Courses</span>
     </div>
 
-    <div class="desk-icon" tabindex="0" ondblclick="WM.openExternal('https://github.com/Anaya-Koirala')">
+    <div class="desk-icon" tabindex="0" ondblclick="WM.open('projects')">
         <img src="{{ url_for('static', filename='icon/projects.png') }}" alt="">
-        <span>GitHub<small>↗</small></span>
+        <span>Projects</span>
     </div>
+
 
 
     <div class="desk-icon" tabindex="0"
@@ -301,7 +302,7 @@
 
 
     <div class="desk-icon" tabindex="0"
-         ondblclick="WM.dialog('resume', WM.embedPDF('Resume','https://webpage-util.pages.dev/Resume.pdf'), 800, 600)">
+         ondblclick="WM.dialog('resume', WM.embedPDF('Resume','https://storage.koirala.xyz/Resume.pdf'), 800, 600)">
         <img src="{{ url_for('static', filename='icon/resume.png') }}" alt="">
         <span>Resume</span>
     </div>
@@ -312,10 +313,15 @@
     </div>
 
 
-    <div class="desk-icon" style="position:fixed;top:8px;right:8px;z-index:9998;"
-         ondblclick="window.location='/legacy'">
-        <img src="{{ url_for('static', filename='icon/legacy.png') }}" alt="">
-        <span>View in Legacy Layout</span>
+    <div style="position:fixed;top:8px;right:8px;z-index:9998;display:flex;flex-direction:column;gap:8px;">
+        <div class="desk-icon" tabindex="0" ondblclick="window.location='/legacy'">
+            <img src="{{ url_for('static', filename='icon/legacy.png') }}" alt="">
+            <span>View in Legacy Layout</span>
+        </div>
+        <div class="desk-icon" tabindex="0" ondblclick="WM.openExternal('https://github.com/Anaya-Koirala')">
+            <img src="{{ url_for('static', filename='icon/internet.png') }}" alt="">
+            <span>GitHub<small>↗</small></span>
+        </div>
     </div>
 
 </div>

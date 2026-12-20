@@ -1,9 +1,11 @@
 import os
+import re
 import secrets
+import sqlite3
 from functools import wraps
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 from werkzeug import Response
 from werkzeug.security import check_password_hash
 
@@ -12,6 +14,7 @@ import sanitizer
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = secrets.token_hex(64)
+db.create_table()
 
 
 def _verify_key(password: str) -> bool:
@@ -150,6 +153,8 @@ def manage():
         authenticated=True,
         messages=db.get_all("messages"),
         writings=db.get_all("writings"),
+        courses=db.get_items("courses"),
+        projects=db.get_items("projects"),
     )
 
 
@@ -162,24 +167,131 @@ def manage_logout():
 @app.route("/delete/<table>/<int:post_id>", methods=["POST"])
 @admin_required
 def delete_post(table: str, post_id: int):
-    if table not in ("messages", "writings"):
+    if table not in ("messages", "writings", "courses", "projects"):
         return redirect(url_for("manage"))
     db.delete_post(table, post_id)
     return redirect(url_for("manage"))
 
 
-@app.route("/course/<name>")
-def course_page(name: str):
-    return render_template(
-        f"courses/{name}.html", legacy=is_legacy(), mobile=is_mobile()
-    )
+STORAGE_URL = "https://storage.koirala.xyz"
+# relative src/href values (no scheme, not starting with / # or ?)
+REL_LINK = re.compile(
+    r"""\b((?:src|href)=)(["'])(?![a-zA-Z][\w+.-]*:|[/#?])([^"']*)\2"""
+)
+SLUG = re.compile(r"^[a-z0-9_-]+$")
+
+
+def _course_num(number: str) -> int:
+    """First number in a course number: 'CS 111/112' -> 111, 'MATH 342' -> 342."""
+    m = re.search(r"\d+", number or "")
+    return int(m[0]) if m else 0
 
 
 @app.route("/courses")
-def courses():
-    return render_template("courses.html", legacy=is_legacy(), mobile=is_mobile())
+def courses_list():
+    courses = db.get_items("courses")
+    for c in courses:
+        c["dept"] = c["number"].split()[0] if c["number"] else ""
+    # enabled first, then by course number (e.g. 342 in "MATH 342") high to low
+    courses.sort(key=lambda c: (not c["enabled"], -_course_num(c["number"]), c["number"]))
+    return render_template(
+        "courses.html", courses=courses, legacy=is_legacy(), mobile=is_mobile()
+    )
+
+
+@app.route("/course/<slug>")
+def course_page(slug: str):
+    course = db.get_item("courses", "slug", slug)
+    if not course or not course["enabled"]:
+        abort(404)
+    # relative links (e.g. "notes.pdf") point at the course's folder on storage
+    base = f"{STORAGE_URL}/courses/{course['slug']}/"
+    body = REL_LINK.sub(lambda m: m[1] + m[2] + base + m[3] + m[2], course["content"])
+    return render_template(
+        "course.html", course=course, body=body, legacy=is_legacy(), mobile=is_mobile()
+    )
+
+
+@app.route("/projects")
+def projects():
+    return render_template(
+        "projects.html",
+        projects=db.get_items("projects"),
+        legacy=is_legacy(),
+        mobile=is_mobile(),
+    )
+
+
+@app.route("/project/<slug>")
+def project_demo(slug: str):
+    project = db.get_item("projects", "slug", slug)
+    if not project or not project["url"]:
+        abort(404)
+    return render_template("project_demo.html", project=project)
+
+
+def _url_field(form, field: str, default: str) -> str | None:
+    """Blank -> default, typed value -> itself, 'none' checkbox -> None."""
+    if form.get(f"{field}_none"):
+        return None
+    return form.get(field, "").strip() or default
+
+
+def _item_from_form(kind: str, form) -> dict:
+    slug = form.get("slug", "").strip().lower()
+    if not SLUG.match(slug):
+        raise ValueError("Short name may only contain a-z, 0-9, - and _.")
+    if kind == "courses":
+        return {
+            "slug": slug,
+            "number": form.get("number", "").strip(),
+            "name": form.get("name", "").strip(),
+            "enabled": 1 if form.get("enabled") else 0,
+            "content": form.get("content", "").strip(),
+        }
+    project = {
+        "slug": slug,
+        "name": slug,
+        "description": form.get("description", "").strip(),
+        "url": _url_field(form, "url", f"https://{slug}.koirala.xyz"),
+        "github": _url_field(form, "github", f"https://github.com/Anaya-Koirala/{slug}"),
+        "thumbnail": form.get("thumbnail", "").strip() or None,
+    }
+    for field in ("url", "github", "thumbnail"):
+        if project[field] and not project[field].startswith(("https://", "http://")):
+            raise ValueError(f"{field} must start with http:// or https://")
+    return project
+
+
+@app.route("/manage/<kind>/<item_id>", methods=["GET", "POST"])
+@admin_required
+def manage_item(kind: str, item_id: str):
+    if kind not in ("courses", "projects"):
+        abort(404)
+    if item_id == "new":
+        item, num_id = None, None
+    else:
+        if not item_id.isdigit():
+            abort(404)
+        num_id = int(item_id)
+        item = db.get_item(kind, "id", num_id)
+        if item is None:
+            abort(404)
+
+    error = None
+    if request.method == "POST":
+        try:
+            data = _item_from_form(kind, request.form)
+            db.save_item(kind, data, num_id)
+            return redirect(url_for("manage"))
+        except ValueError as e:
+            error = str(e)
+        except sqlite3.IntegrityError:
+            error = "That short name is already used."
+        item = {**(item or {}), **request.form, "enabled": bool(request.form.get("enabled"))}
+
+    return render_template("manage_item.html", kind=kind, item=item, error=error)
 
 
 if __name__ == "__main__":
-    db.create_table()
-    app.run(debug=False)
+    app.run(debug=True)

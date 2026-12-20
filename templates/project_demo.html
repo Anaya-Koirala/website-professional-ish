@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="stylesheet" href="https://unpkg.com/98.css"/>
+    <title>{{ project.name }}</title>
+    <style>
+        html, body {
+            margin: 0;
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background: silver;
+        }
+
+        .demo-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 3px 6px;
+            font-size: 12px;
+            border-bottom: 1px solid #808080;
+        }
+
+        .demo-bar span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+<div class="demo-bar">
+    <span>{{ project.url }}</span>
+    <span>
+        <a href="{{ project.url }}" target="_blank" rel="noopener noreferrer">Open full page ↗</a>
+        {% if project.github %}&nbsp;·&nbsp;<a href="{{ project.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}
+    </span>
+</div>
+<iframe src="{{ project.url }}" title="{{ project.name }}"></iframe>
+</body>
+</html>

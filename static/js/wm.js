@@ -13,13 +13,14 @@ const WM = (() => {
         messages: "/static/icon/messages.png",
         writings: "/static/icon/writings.png",
         courses: "/static/icon/courses.png",
+        projects: "/static/icon/projects.png",
         github: "/static/icon/github.png",
         resume: "/static/icon/resume.png",
         contact: "/static/icon/contact.png",
     };
 
     function iconFor(id) {
-        if (id && id.startsWith("course_")) return "/static/icon/folder.png";
+        if (id && (id.startsWith("course_") || id.startsWith("project_"))) return "/static/icon/folder.png";
         return ICONS[id] || "";
     }
 
@@ -167,7 +168,8 @@ const WM = (() => {
         openURL(`/${id}`, id, width, height);
     }
 
-    function openURL(url, id, width = 800, height = 640) {
+    // Optional title overrides the default derived from id
+    function openURL(url, id, width = 800, height = 640, title = null) {
         if (windows[id]) {
             if (windows[id].minimized) {
                 windows[id].el.style.display = "";
@@ -177,7 +179,7 @@ const WM = (() => {
             return;
         }
 
-        const title = url === `/${id}` ? id.charAt(0).toUpperCase() + id.slice(1) : id.toUpperCase();
+        title = title || (url === `/${id}` ? id.charAt(0).toUpperCase() + id.slice(1) : id.toUpperCase());
 
         const body = `<iframe src="${url}" style="width:100%;height:100%;border:none;display:block;" title="${title}"></iframe>`;
         const win = buildWin(id, title, body, width, height);

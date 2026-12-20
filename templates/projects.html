@@ -1,0 +1,155 @@
+{% extends "legacy_layout.html" if legacy else ("mobile_layout.html" if mobile else "layout.html") %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+
+    <style>
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .project-card {
+            border: 2px inset silver;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-card[data-demo] {
+            cursor: pointer;
+        }
+
+        /* Thumbnails of any size are scaled to fit the same box, never cropped */
+        .project-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: contain;
+            box-sizing: border-box;
+            padding: 6px;
+            display: block;
+            background: #c0c0c0;
+            border-bottom: 1px solid #808080;
+        }
+
+        .project-thumb.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-style: italic;
+            font-size: 12px;
+        }
+
+        .project-info {
+            padding: 6px 8px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-info h2 {
+            margin: 0 0 4px;
+        }
+
+        .project-info p {
+            margin: 0 0 8px;
+            white-space: pre-line;
+            flex: 1;
+        }
+
+        .project-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .legacy-project {
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .legacy-project img {
+            float: left;
+            width: 160px;
+            aspect-ratio: 16 / 10;
+            object-fit: contain;
+            margin: 0 12px 6px 0;
+            border: 1px solid #888;
+        }
+
+        .legacy-project p {
+            white-space: pre-line;
+        }
+    </style>
+
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <h1>Projects</h1>
+        <a href="https://github.com/Anaya-Koirala" target="_blank" rel="noopener noreferrer">More on GitHub ↗</a>
+    </div>
+    <hr>
+
+    {% if not projects %}
+        <p>No projects yet.</p>
+    {% elif legacy %}
+        {% for p in projects %}
+            <div class="legacy-project">
+                {% if p.thumbnail %}<img src="{{ p.thumbnail }}" alt="{{ p.name }}" referrerpolicy="no-referrer">{% endif %}
+                <h2>{{ p.name }}</h2>
+                <p>{{ p.description }}</p>
+                {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">Visit site ↗</a>{% endif %}
+                {% if p.url and p.github %}&nbsp;·&nbsp;{% endif %}
+                {% if p.github %}<a href="{{ p.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}
+            </div>
+            <hr>
+        {% endfor %}
+    {% else %}
+        <div class="project-grid">
+            {% for p in projects %}
+                <div class="project-card" tabindex="0" data-name="{{ p.name }}" data-slug="{{ p.slug }}"
+                     {% if p.url %}data-demo="{{ url_for('project_demo', slug=p.slug) }}"{% endif %}>
+                    {% if p.thumbnail %}
+                        <img class="project-thumb" src="{{ p.thumbnail }}" alt="{{ p.name }}" referrerpolicy="no-referrer">
+                    {% else %}
+                        <div class="project-thumb empty">No preview</div>
+                    {% endif %}
+                    <div class="project-info">
+                        <h2>{{ p.name }}</h2>
+                        <p>{{ p.description }}</p>
+                        <div class="project-links">
+                            {% if p.url %}
+                                <button type="button" class="demo-btn" hidden>Demo</button>
+                                <a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">Open full page ↗</a>
+                            {% endif %}
+                            {% if p.github %}
+                                <a href="{{ p.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <script>
+            // Inside the desktop, demos open in their own window; elsewhere the links are enough.
+            const wm = window.parent !== window && window.parent.WM;
+            if (wm) {
+                document.querySelectorAll(".project-card[data-demo]").forEach(card => {
+                    const open = () => wm.openURL(card.dataset.demo, "project_" + card.dataset.slug,
+                        1000, 700, card.dataset.name);
+                    const btn = card.querySelector(".demo-btn");
+                    btn.hidden = false;
+                    btn.addEventListener("click", open);
+                    card.addEventListener("dblclick", e => {
+                        if (!e.target.closest("a, button")) open();
+                    });
+                    card.addEventListener("keydown", e => {
+                        if (e.key === "Enter" && e.target === card) open();
+                    });
+                });
+            }
+        </script>
+    {% endif %}
+
+{% endblock %}

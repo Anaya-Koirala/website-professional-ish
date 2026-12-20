@@ -1,0 +1,73 @@
+{% from "_toolbar.html" import toolbar %}
+{% set singular = "course" if kind == "courses" else "project" %}
+{% set v = item or {} %}
+
+<h1>{{ "Edit" if v.id else "New" }} {{ singular }}</h1>
+<a href="{{ url_for('manage') }}">← Back to admin panel</a>
+<hr>
+{% if error %}<p style="color:red;"><b>{{ error }}</b></p>{% endif %}
+
+<form method="POST">
+    <p>
+        <label for="slug">Short name (lowercase, a-z 0-9 - _)</label><br>
+        <input type="text" id="slug" name="slug" value="{{ v.slug or '' }}" required pattern="[a-z0-9_\-]+"
+               placeholder="{{ 'cs201' if kind == 'courses' else 'ireu' }}">
+        <br><small>
+        {% if kind == "courses" %}
+            Used in the page URL (/course/&lt;short name&gt;). Files go in storage.koirala.xyz/courses/&lt;short name&gt;/.
+        {% else %}
+            Shown as the project name, and used for the default site and GitHub links below.
+        {% endif %}
+    </small>
+    </p>
+
+    {% if kind == "courses" %}
+        <p>
+            <label for="number">Course number</label><br>
+            <input type="text" id="number" name="number" value="{{ v.number or '' }}" required placeholder="CS 201">
+        </p>
+        <p>
+            <label for="name">Course name</label><br>
+            <input type="text" id="name" name="name" value="{{ v.name or '' }}" required size="50"
+                   placeholder="Mathematics of Computation">
+        </p>
+        <p>
+            <input type="checkbox" id="enabled" name="enabled" {% if v.enabled %}checked{% endif %}>
+            <label for="enabled">Enabled (has a page)</label>
+        </p>
+        <p>
+            <label for="content">Page content (HTML)</label><br>
+            <small>Relative links like <code>&lt;embed src="notes.pdf"&gt;</code> load from
+                storage.koirala.xyz/courses/&lt;short name&gt;/. Not sanitized — admin only.</small>
+            {{ toolbar("content") }}
+            <textarea id="content" name="content" rows="20" style="width:100%;">{{ v.content or '' }}</textarea>
+        </p>
+    {% else %}
+        <p>
+            <label for="description">Description</label><br>
+            <textarea id="description" name="description" rows="5" style="width:100%;" required>{{ v.description or '' }}</textarea>
+        </p>
+        {% for field, label, default in [
+            ("url", "Project URL", "https://<short name>.koirala.xyz"),
+            ("github", "GitHub URL", "https://github.com/Anaya-Koirala/<short name>"),
+        ] %}
+            {% set is_none = v.get(field + "_none") or (v.id and v[field] is none) %}
+            <p>
+                <label for="{{ field }}">{{ label }}</label><br>
+                <input type="url" id="{{ field }}" name="{{ field }}" value="{{ v[field] or '' }}" size="50"
+                       placeholder="{{ default }}">
+                <input type="checkbox" id="{{ field }}_none" name="{{ field }}_none" {% if is_none %}checked{% endif %}>
+                <label for="{{ field }}_none">None</label>
+                <br><small>Leave blank for {{ default }}.</small>
+            </p>
+        {% endfor %}
+        <p>
+            <label for="thumbnail">Thumbnail image URL</label><br>
+            <input type="url" id="thumbnail" name="thumbnail" value="{{ v.thumbnail or '' }}" size="50"
+                   placeholder="https://storage.koirala.xyz/projects/ireu.png">
+            <br><small>Optional; leave blank for no thumbnail. Any size, it's scaled to fit.</small>
+        </p>
+    {% endif %}
+
+    <input type="submit" value="Save">
+</form>

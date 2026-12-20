@@ -5,29 +5,24 @@
     {% if legacy %}
         <h1>Courses Taken</h1>
         <hr>
-        <h2>Computer Science</h2>
-        <ul>
-            <li><a href="{{ url_for('course_page', name='cs112') }}">CS 111/112 — Fundamentals of Computer Science</a>
-            </li>
-            <li><a href="{{ url_for('course_page', name='cs201') }}">CS 201 — Mathematics of Computation</a></li>
-            <li style="color:#888;">CS 216 — Data Structures &amp; Algorithms</li>
-            <li style="color:#888;">CS 371 — Artificial Intelligence</li>
-        </ul>
-        <h2>Mathematics</h2>
-        <ul>
-            <li style="color:#888;">MATH 211 — Multivariable Calculus</li>
-            <li style="color:#888;">MATH 212 — Linear Algebra</li>
-        </ul>
-        <h2>Philosophy</h2>
-        <ul>
-            <li style="color:#888;">PHIL 101 — Intro to Philosophy</li>
-            <li style="color:#888;">PHIL 208 — Kant &amp; 19th Century European Philosophy</li>
-            <li style="color:#888;">PHIL 212 — Deconstruction, Interpretation and Argument</li>
-            <li style="color:#888;">PHIL 235 — Philosophy of Literature</li>
-            <li style="color:#888;">PHIL 338 — Philosophy of Law</li>
-            <li style="color:#888;">PHIL 366 — The Zhuangzi</li>
-        </ul>
-        <small style="color:#aaa;">Grey entries have no page yet.</small>
+        {% if not courses %}
+            <p>No courses yet.</p>
+        {% else %}
+            {% set dept_names = {"CS": "Computer Science", "MATH": "Mathematics", "PHIL": "Philosophy"} %}
+            {% for dept, items in courses | groupby("dept") | sort(attribute="grouper") %}
+                <h2>{{ dept_names.get(dept, dept) }}</h2>
+                <ul>
+                    {% for c in items %}
+                        {% if c.enabled %}
+                            <li><a href="{{ url_for('course_page', slug=c.slug) }}">{{ c.number }}{% if c.name %} — {{ c.name }}{% endif %}</a></li>
+                        {% else %}
+                            <li style="color:#888;">{{ c.number }}{% if c.name %} — {{ c.name }}{% endif %}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+            <small style="color:#aaa;">Grey entries have no page yet.</small>
+        {% endif %}
 
     {% else %}
         <style>
@@ -83,64 +78,21 @@
         </style>
 
         <div class="file-grid" id="courses-grid">
-            <div class="course-folder" tabindex="0" data-name="CS 111/112"
-                 data-page="{{ url_for('course_page', name='cs112') }}">
-                <img src="{{ url_for('static', filename='icon/folder.png') }}" alt="">
-                <span>CS 111/112<br><small>Fundamentals of CS</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="CS 201"
-                 data-page="{{ url_for('course_page', name='cs201') }}">
-                <img src="{{ url_for('static', filename='icon/folder.png') }}" alt="">
-                <span>CS 201<br><small>Mathematics of Computation</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="CS 216" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>CS 216<br><small>Data Structures &amp; Algorithms</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="CS 371" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>CS 371<br><small>Artificial Intelligence</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="MATH 211" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>MATH 211<br><small>Multivariable Calc</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="MATH 212" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>MATH 212<br><small>Linear Algebra</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="PHIL 101" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>PHIL 101<br><small>Intro to Philosophy</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="PHIL 208" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>PHIL 208<br><small>Kant &amp; 19th Century</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="PHIL 212" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>PHIL 212<br><small>Deconstruction</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="PHIL 235" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>PHIL 235<br><small>Philosophy of Lit.</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="PHIL 338" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>PHIL 338<br><small>Philosophy of Law</small></span>
-            </div>
-            <div class="course-folder" tabindex="0" data-name="PHIL 366" data-page="">
-                <img src="{{ url_for('static', filename='icon/folder_empty.png') }}" alt="">
-                <span>PHIL 366<br><small>The Zhuangzi</small></span>
-            </div>
+            {% for c in courses %}
+                <div class="course-folder" tabindex="0" data-name="{{ c.number }}"
+                     data-page="{{ url_for('course_page', slug=c.slug) if c.enabled else '' }}">
+                    <img src="{{ url_for('static', filename='icon/folder.png' if c.enabled else 'icon/folder_empty.png') }}" alt="">
+                    <span>{{ c.number }}<br><small>{{ c.name }}</small></span>
+                </div>
+            {% endfor %}
         </div>
 
         <script>
             document.querySelectorAll(".course-folder[data-page]:not([data-page=''])").forEach(el => {
                 const open = () => {
                     const url = el.dataset.page;
-                    if (window.parent && window.parent.WM) {
-                        window.parent.postMessage("open-url:" + url + ":" + url.split("/").pop(), "*");
+                    if (window.parent !== window && window.parent.WM) {
+                        window.parent.WM.openURL(url, "course_" + url.split("/").pop(), 800, 640, el.dataset.name);
                     } else {
                         window.location.href = url;
                     }

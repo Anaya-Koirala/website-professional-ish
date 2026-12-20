@@ -1,0 +1,24 @@
+[
+  {"id": "cs112",   "number": "CS 111/112", "name": "Fundamentals of Computer Science",              "enabled": true},
+  {"id": "cs201",   "number": "CS 201",     "name": "Mathematics of Computation",                    "enabled": true},
+  {"id": "math342",   "number": "MATH 342",     "name": "Applied Linear Algebra",                    "enabled": true},
+  {"id": "cs216",   "number": "CS 216",     "name": "Data Structures & Algorithms",                  "enabled": false},
+  {"id": "cs371",   "number": "CS 371",     "name": "Artificial Intelligence",                       "enabled": false},
+    {"id": "cs221",   "number": "CS 221",     "name": "Computer Organization & Assembly",                       "enabled": false},
+        {"id": "math308", "number": "MATH 308",   "name": "Combinatorics",                                "enabled": false},
+        {"id": "cs391",   "number": "CS 391",     "name": "Caching",                       "enabled": false},
+  {"id": "math211", "number": "MATH 211",   "name": "Multivariable Calculus",                        "enabled": false},
+  {"id": "math212", "number": "MATH 212",   "name": "Linear Algebra",                                "enabled": false},
+
+  {"id": "phil101", "number": "PHIL 101",   "name": "Intro to Philosophy",                           "enabled": false},
+  {"id": "phil208", "number": "PHIL 208",   "name": "Kant & 19th Century European Philosophy",       "enabled": false},
+
+  {"id": "phil101", "number": "PHIL 101",   "name": "Intro to Philosophy",                           "enabled": false},
+
+  {"id": "phil101", "number": "PHIL 131",   "name": "Bioethics",                           "enabled": false},
+  {"id": "phil212", "number": "PHIL 212",   "name": "Deconstruction, Interpretation and Argument",   "enabled": false},
+  {"id": "phil235", "number": "PHIL 235",   "name": "Philosophy of Literature: Cormac McCarthy",                      "enabled": false},
+  {"id": "phil338", "number": "PHIL 338",   "name": "Philosophy of Law",                             "enabled": false},
+  {"id": "phil125", "number": "PHIL 338",   "name": "Philosophy of Love and Sex",                             "enabled": false},
+  {"id": "phil366", "number": "PHIL 366",   "name": "The Zhuangzi",                                  "enabled": false}
+]
