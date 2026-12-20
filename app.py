@@ -173,6 +173,38 @@ def delete_post(table: str, post_id: int):
     return redirect(url_for("manage"))
 
 
+@app.route("/manage/edit/<table>/<int:post_id>", methods=["GET", "POST"])
+@admin_required
+def edit_post(table: str, post_id: int):
+    if table not in ("messages", "writings"):
+        abort(404)
+    post = db.get_post(table, post_id)
+    if post is None:
+        abort(404)
+
+    error = None
+    username, content = post[1], post[3]
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        content = request.form.get("content", "").strip()
+        if not username or not content:
+            error = "Username and content are required."
+        elif len(username) > 30:
+            error = "Username must be 30 characters or fewer."
+        else:
+            db.update_post(table, post_id, username, sanitizer.sanitize(content))
+            return redirect(url_for("manage"))
+
+    return render_template(
+        "manage_post.html",
+        table=table,
+        post=post,
+        username=username,
+        content=content,
+        error=error,
+    )
+
+
 STORAGE_URL = "https://storage.koirala.xyz"
 # relative src/href values (no scheme, not starting with / # or ?)
 REL_LINK = re.compile(

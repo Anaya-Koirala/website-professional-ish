@@ -1,0 +1,24 @@
+{% from "_toolbar.html" import toolbar %}
+{% set singular = "message" if table == "messages" else "writing" %}
+
+<h1>Edit {{ singular }}</h1>
+<a href="{{ url_for('manage') }}">← Back to admin panel</a>
+<hr>
+{% if error %}<p style="color:red;"><b>{{ error }}</b></p>{% endif %}
+
+<p><small>Posted {{ post[2] }}. The date is kept when you save.</small></p>
+
+<form method="POST">
+    <p>
+        <label for="username">Username (30 characters max)</label><br>
+        <input type="text" id="username" name="username" value="{{ username }}" maxlength="30" required
+               style="width:240px;">
+    </p>
+    <p>
+        <label for="content">Content (HTML, sanitized on save)</label><br>
+        {{ toolbar("content") }}
+        <textarea id="content" name="content" rows="20" style="width:100%;" required>{{ content }}</textarea>
+    </p>
+    <input type="submit" value="Save">
+    &nbsp;<a href="{{ url_for('manage') }}">Cancel</a>
+</form>

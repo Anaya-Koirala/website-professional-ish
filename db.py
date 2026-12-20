@@ -81,6 +81,17 @@ def create_post(table: str, username: str, content: str) -> None:
     conn.close()
 
 
+def update_post(table: str, post_id: int, username: str, content: str) -> None:
+    conn = create_conn()
+    cursor = conn.cursor()
+    cursor.execute(
+        f"UPDATE {table} SET username=?, content=? WHERE id=?",
+        (username, content, post_id),
+    )
+    conn.commit()
+    conn.close()
+
+
 def delete_post(table: str, post_id: int) -> None:
     conn = create_conn()
     cursor = conn.cursor()

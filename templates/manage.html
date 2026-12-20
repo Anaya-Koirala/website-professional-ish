@@ -73,7 +73,8 @@
             <b>{{ post[1] }}</b> &nbsp;<small>{{ post[2] }}</small><br>
             <small><i>{{ post[3] | striptags | truncate(100) }}</i></small>
         </p>
-        <form method="POST" action="{{ url_for('delete_post', table='messages', post_id=post[0]) }}"
+        <a href="{{ url_for('edit_post', table='messages', post_id=post[0]) }}">Edit</a>
+        <form method="POST" action="{{ url_for('delete_post', table='messages', post_id=post[0]) }}" style="display:inline"
               onsubmit="return confirm('Delete message by {{ post[1] }}?')">
             <input type="submit" value="Delete">
         </form>
@@ -89,7 +90,8 @@
         <p>
             <b>{{ post[1] }}</b> &nbsp;<small>{{ post[2] }}</small>
         </p>
-        <form method="POST" action="{{ url_for('delete_post', table='writings', post_id=post[0]) }}"
+        <a href="{{ url_for('edit_post', table='writings', post_id=post[0]) }}">Edit</a>
+        <form method="POST" action="{{ url_for('delete_post', table='writings', post_id=post[0]) }}" style="display:inline"
               onsubmit="return confirm('Delete writing by {{ post[1] }}?')">
             <input type="submit" value="Delete">
         </form>
