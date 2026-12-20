@@ -9,6 +9,7 @@
 <p><small>Posted {{ post[2] }}. The date is kept when you save.</small></p>
 
 <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <p>
         <label for="username">Username (30 characters max)</label><br>
         <input type="text" id="username" name="username" value="{{ username }}" maxlength="30" required

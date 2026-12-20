@@ -1,3 +1,4 @@
+import os
 import secrets
 
 from flask import Flask, redirect, render_template, request, session, url_for
@@ -11,6 +12,7 @@ from helpers import is_legacy, is_mobile
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = secrets.token_hex(64)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.register_blueprint(content.bp)
 app.register_blueprint(admin.bp)
 db.create_table()
@@ -95,4 +97,4 @@ def create_messages() -> Response | str:
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")

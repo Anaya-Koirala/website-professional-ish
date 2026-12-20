@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 import sqlite3
 from functools import wraps
 
@@ -13,6 +14,27 @@ import sanitizer
 bp = Blueprint("admin", __name__)
 
 SLUG = re.compile(r"^[a-z0-9_-]+$")
+
+
+def csrf_token() -> str:
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_hex(32)
+    return session["csrf"]
+
+
+@bp.app_context_processor
+def inject_csrf_token():
+    return {"csrf_token": csrf_token}
+
+
+@bp.before_request
+def check_csrf():
+    if request.method != "POST":
+        return
+    expected = session.get("csrf", "")
+    sent = request.form.get("csrf_token", "")
+    if not expected or not secrets.compare_digest(sent, expected):
+        abort(400)
 
 
 def _verify_key(password: str) -> bool:

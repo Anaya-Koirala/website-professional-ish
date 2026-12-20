@@ -5,6 +5,7 @@
     {% if error %}<p><b>{{ error }}</b></p>{% endif %}
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="login">
         <label for="pw">Password</label><br>
         <input type="password" id="pw" name="password" required autofocus>
@@ -22,6 +23,7 @@
     <h2>New Writing</h2>
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="new_writing">
         {{ post_form(textarea_id="wr-content",errors=errors) }}
     </form>
@@ -39,6 +41,7 @@
         <a href="{{ url_for('admin.manage_item', kind='projects', item_id=p.id) }}">Edit</a>
         <form method="POST" action="{{ url_for('admin.delete_post', table='projects', post_id=p.id) }}" style="display:inline"
               onsubmit="return confirm('Delete project {{ p.name | e }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="submit" value="Delete">
         </form>
         <hr>
@@ -57,6 +60,7 @@
         <a href="{{ url_for('admin.manage_item', kind='courses', item_id=c.id) }}">Edit</a>
         <form method="POST" action="{{ url_for('admin.delete_post', table='courses', post_id=c.id) }}" style="display:inline"
               onsubmit="return confirm('Delete course {{ c.number | e }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="submit" value="Delete">
         </form>
         <hr>
@@ -76,6 +80,7 @@
         <a href="{{ url_for('admin.edit_post', table='messages', post_id=post[0]) }}">Edit</a>
         <form method="POST" action="{{ url_for('admin.delete_post', table='messages', post_id=post[0]) }}" style="display:inline"
               onsubmit="return confirm('Delete message by {{ post[1] }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="submit" value="Delete">
         </form>
         <hr>
@@ -93,6 +98,7 @@
         <a href="{{ url_for('admin.edit_post', table='writings', post_id=post[0]) }}">Edit</a>
         <form method="POST" action="{{ url_for('admin.delete_post', table='writings', post_id=post[0]) }}" style="display:inline"
               onsubmit="return confirm('Delete writing by {{ post[1] }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="submit" value="Delete">
         </form>
         <hr>

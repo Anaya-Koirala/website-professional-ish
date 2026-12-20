@@ -8,6 +8,7 @@
 {% if error %}<p style="color:red;"><b>{{ error }}</b></p>{% endif %}
 
 <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <p>
         <label for="slug">Short name (lowercase, a-z 0-9 - _)</label><br>
         <input type="text" id="slug" name="slug" value="{{ v.slug or '' }}" required pattern="[a-z0-9_\-]+"
