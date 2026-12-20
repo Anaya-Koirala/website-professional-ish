@@ -100,8 +100,6 @@ def delete_post(table: str, post_id: int) -> None:
     conn.close()
 
 
-# --- Courses & projects (rows returned as dicts) ---
-
 ITEM_FIELDS = {
     "courses": ["slug", "number", "name", "enabled", "content"],
     "projects": ["slug", "name", "description", "url", "github", "thumbnail"],
@@ -131,7 +129,6 @@ def get_item(table: str, column: str, value) -> dict | None:
 
 
 def save_item(table: str, data: dict, item_id: int | None = None) -> None:
-    """Insert a new row, or update row item_id. Raises sqlite3.IntegrityError on duplicate slug."""
     fields = ITEM_FIELDS[table]
     values = [data[f] for f in fields]
     conn = create_conn()

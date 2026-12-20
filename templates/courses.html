@@ -14,7 +14,7 @@
                 <ul>
                     {% for c in items %}
                         {% if c.enabled %}
-                            <li><a href="{{ url_for('course_page', slug=c.slug) }}">{{ c.number }}{% if c.name %} — {{ c.name }}{% endif %}</a></li>
+                            <li><a href="{{ url_for('content.course_page', slug=c.slug) }}">{{ c.number }}{% if c.name %} — {{ c.name }}{% endif %}</a></li>
                         {% else %}
                             <li style="color:#888;">{{ c.number }}{% if c.name %} — {{ c.name }}{% endif %}</li>
                         {% endif %}
@@ -80,7 +80,7 @@
         <div class="file-grid" id="courses-grid">
             {% for c in courses %}
                 <div class="course-folder" tabindex="0" data-name="{{ c.number }}"
-                     data-page="{{ url_for('course_page', slug=c.slug) if c.enabled else '' }}">
+                     data-page="{{ url_for('content.course_page', slug=c.slug) if c.enabled else '' }}">
                     <img src="{{ url_for('static', filename='icon/folder.png' if c.enabled else 'icon/folder_empty.png') }}" alt="">
                     <span>{{ c.number }}<br><small>{{ c.name }}</small></span>
                 </div>

@@ -3,7 +3,7 @@
 {% set v = item or {} %}
 
 <h1>{{ "Edit" if v.id else "New" }} {{ singular }}</h1>
-<a href="{{ url_for('manage') }}">← Back to admin panel</a>
+<a href="{{ url_for('admin.manage') }}">← Back to admin panel</a>
 <hr>
 {% if error %}<p style="color:red;"><b>{{ error }}</b></p>{% endif %}
 

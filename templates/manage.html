@@ -15,7 +15,7 @@
 {% else %}
 
     <h1>Admin Panel</h1>
-    <a href="{{ url_for('manage_logout') }}">Sign out</a>
+    <a href="{{ url_for('admin.manage_logout') }}">Sign out</a>
     <hr>
 
     <!--New Writing -->
@@ -29,15 +29,15 @@
     <hr>
 
     <!-- Projects -->
-    <h2>Projects ({{ projects | length }}) &nbsp;<a href="{{ url_for('manage_item', kind='projects', item_id='new') }}">+ New project</a></h2>
+    <h2>Projects ({{ projects | length }}) &nbsp;<a href="{{ url_for('admin.manage_item', kind='projects', item_id='new') }}">+ New project</a></h2>
 
     {% for p in projects %}
         <p>
             <b>{{ p.slug }}</b><br>
             <small><i>{{ p.description | truncate(100) }}</i></small>
         </p>
-        <a href="{{ url_for('manage_item', kind='projects', item_id=p.id) }}">Edit</a>
-        <form method="POST" action="{{ url_for('delete_post', table='projects', post_id=p.id) }}" style="display:inline"
+        <a href="{{ url_for('admin.manage_item', kind='projects', item_id=p.id) }}">Edit</a>
+        <form method="POST" action="{{ url_for('admin.delete_post', table='projects', post_id=p.id) }}" style="display:inline"
               onsubmit="return confirm('Delete project {{ p.name | e }}?')">
             <input type="submit" value="Delete">
         </form>
@@ -48,14 +48,14 @@
     {% endfor %}
 
     <!-- Courses -->
-    <h2>Courses ({{ courses | length }}) &nbsp;<a href="{{ url_for('manage_item', kind='courses', item_id='new') }}">+ New course</a></h2>
+    <h2>Courses ({{ courses | length }}) &nbsp;<a href="{{ url_for('admin.manage_item', kind='courses', item_id='new') }}">+ New course</a></h2>
 
     {% for c in courses %}
         <p>
             <b>{{ c.number }}</b> — {{ c.name }} &nbsp;<small>{{ c.slug }}{% if not c.enabled %} (disabled){% endif %}</small>
         </p>
-        <a href="{{ url_for('manage_item', kind='courses', item_id=c.id) }}">Edit</a>
-        <form method="POST" action="{{ url_for('delete_post', table='courses', post_id=c.id) }}" style="display:inline"
+        <a href="{{ url_for('admin.manage_item', kind='courses', item_id=c.id) }}">Edit</a>
+        <form method="POST" action="{{ url_for('admin.delete_post', table='courses', post_id=c.id) }}" style="display:inline"
               onsubmit="return confirm('Delete course {{ c.number | e }}?')">
             <input type="submit" value="Delete">
         </form>
@@ -73,8 +73,8 @@
             <b>{{ post[1] }}</b> &nbsp;<small>{{ post[2] }}</small><br>
             <small><i>{{ post[3] | striptags | truncate(100) }}</i></small>
         </p>
-        <a href="{{ url_for('edit_post', table='messages', post_id=post[0]) }}">Edit</a>
-        <form method="POST" action="{{ url_for('delete_post', table='messages', post_id=post[0]) }}" style="display:inline"
+        <a href="{{ url_for('admin.edit_post', table='messages', post_id=post[0]) }}">Edit</a>
+        <form method="POST" action="{{ url_for('admin.delete_post', table='messages', post_id=post[0]) }}" style="display:inline"
               onsubmit="return confirm('Delete message by {{ post[1] }}?')">
             <input type="submit" value="Delete">
         </form>
@@ -90,8 +90,8 @@
         <p>
             <b>{{ post[1] }}</b> &nbsp;<small>{{ post[2] }}</small>
         </p>
-        <a href="{{ url_for('edit_post', table='writings', post_id=post[0]) }}">Edit</a>
-        <form method="POST" action="{{ url_for('delete_post', table='writings', post_id=post[0]) }}" style="display:inline"
+        <a href="{{ url_for('admin.edit_post', table='writings', post_id=post[0]) }}">Edit</a>
+        <form method="POST" action="{{ url_for('admin.delete_post', table='writings', post_id=post[0]) }}" style="display:inline"
               onsubmit="return confirm('Delete writing by {{ post[1] }}?')">
             <input type="submit" value="Delete">
         </form>

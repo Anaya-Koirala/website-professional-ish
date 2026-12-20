@@ -108,7 +108,7 @@
         <div class="project-grid">
             {% for p in projects %}
                 <div class="project-card" tabindex="0" data-name="{{ p.name }}" data-slug="{{ p.slug }}"
-                     {% if p.url %}data-demo="{{ url_for('project_demo', slug=p.slug) }}"{% endif %}>
+                     {% if p.url %}data-demo="{{ url_for('content.project_demo', slug=p.slug) }}"{% endif %}>
                     {% if p.thumbnail %}
                         <img class="project-thumb" src="{{ p.thumbnail }}" alt="{{ p.name }}" referrerpolicy="no-referrer">
                     {% else %}

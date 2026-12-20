@@ -1,11 +1,3 @@
-"""Sanitize user-submitted HTML (message board + writings).
-
-Sanitized HTML is rendered on pages that share an origin with the desktop and
-/manage, so anything that slips through can act as the site. Beyond stripping
-scripts, this blocks page-covering overlays (CSS filter), same-site framing,
-relative-URL GET requests (e.g. <img src="/manage/logout">) and sandbox escapes.
-"""
-
 from urllib.parse import urlsplit
 
 import nh3
@@ -30,8 +22,6 @@ ALLOWED_ATTRS = {
     "table": {"border"},
 }
 
-# Layout-safe CSS only: nothing that can position, layer, hide or overlap content
-# (no position/z-index/top/left/transform/opacity/margin/background shorthand+url()).
 ALLOWED_CSS = {
     "color",
     "background-color",
@@ -52,18 +42,14 @@ ALLOWED_CSS = {
     "vertical-align",
 }
 
-# Embedded pages may run their own scripts but cannot navigate the parent page.
 IFRAME_SANDBOX = "allow-scripts allow-same-origin allow-popups allow-presentation"
 OWN_HOSTS = {"koirala.xyz", "www.koirala.xyz", "localhost", "127.0.0.1"}
 
 
 def _filter_attr(tag: str, attr: str, value: str) -> str | None:
     if attr in ("src", "href"):
-        # Absolute http(s) only: relative URLs would fire requests at this site.
         if not value.strip().lower().startswith(("http://", "https://")):
             return None
-        # Never frame this site itself (clickjacking /manage, sandbox escape).
-        # hostname is already lowercased; strip the trailing dot ("koirala.xyz.").
         host = (urlsplit(value.strip()).hostname or "").rstrip(".")
         if tag == "iframe" and host in OWN_HOSTS:
             return None
