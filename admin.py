@@ -144,18 +144,27 @@ def _url_field(form, field: str, default: str) -> str | None:
     return form.get(field, "").strip() or default
 
 
+def course_slug(number: str) -> str:
+    """'CS 201' -> 'cs201'."""
+    return re.sub(r"\s+", "", number.lower())
+
+
 def _item_from_form(kind: str, form) -> dict:
-    slug = form.get("slug", "").strip().lower()
-    if not SLUG.match(slug):
-        raise ValueError("Short name may only contain a-z, 0-9, - and _.")
     if kind == "courses":
+        number = form.get("number", "").strip()
+        slug = course_slug(number)
+        if not SLUG.match(slug):
+            raise ValueError("Course number may only contain letters, digits, spaces, - and _.")
         return {
             "slug": slug,
-            "number": form.get("number", "").strip(),
+            "number": number,
             "name": form.get("name", "").strip(),
             "enabled": 1 if form.get("enabled") else 0,
             "content": form.get("content", "").strip(),
         }
+    slug = form.get("slug", "").strip().lower()
+    if not SLUG.match(slug):
+        raise ValueError("Short name may only contain a-z, 0-9, - and _.")
     project = {
         "slug": slug,
         "name": slug,
@@ -194,7 +203,11 @@ def manage_item(kind: str, item_id: str):
         except ValueError as e:
             error = str(e)
         except sqlite3.IntegrityError:
-            error = "That short name is already used."
+            error = (
+                "A course with that number already exists."
+                if kind == "courses"
+                else "That short name is already used."
+            )
         item = {**(item or {}), **request.form, "enabled": bool(request.form.get("enabled"))}
 
     return render_template("manage_item.html", kind=kind, item=item, error=error)
