@@ -9,23 +9,22 @@
 
 <form method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if kind != "courses" %}
     <p>
         <label for="slug">Short name (lowercase, a-z 0-9 - _)</label><br>
         <input type="text" id="slug" name="slug" value="{{ v.slug or '' }}" required pattern="[a-z0-9_\-]+"
-               placeholder="{{ 'cs201' if kind == 'courses' else 'ireu' }}">
-        <br><small>
-        {% if kind == "courses" %}
-            Used in the page URL (/course/&lt;short name&gt;). Files go in storage.koirala.xyz/courses/&lt;short name&gt;/.
-        {% else %}
-            Shown as the project name, and used for the default site and GitHub links below.
-        {% endif %}
-    </small>
+               placeholder="ireu">
+        <br><small>Shown as the project name, and used for the default site and GitHub links below.</small>
     </p>
+    {% endif %}
 
     {% if kind == "courses" %}
         <p>
             <label for="number">Course number</label><br>
             <input type="text" id="number" name="number" value="{{ v.number or '' }}" required placeholder="CS 201">
+            <br><small>The short name is the number in lowercase without spaces (CS 201 → cs201).
+                It's used in the page URL (/course/&lt;short name&gt;),
+                and files go in storage.koirala.xyz/courses/&lt;short name&gt;/.</small>
         </p>
         <p>
             <label for="name">Course name</label><br>
